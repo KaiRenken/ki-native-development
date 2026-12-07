@@ -288,6 +288,15 @@
    \end{frame}}}
 \AtBeginSection{\ifneusta@sectionpages\neusta@sectionframe\fi}
 
+% Kapitelfolie ohne Nummer und ohne \section, nur der Titel:  \neustakapitel{Titel}
+\newcommand\neustakapitel[1]{%
+  {\neustastyle{green}\neusta@iconfalse\def\neusta@bgimage{bg-green}%
+   \begin{frame}[plain,c,noframenumbering]
+     \vspace*{17mm}% der Textbereich liegt über der Seitenmitte: Titel mittig rücken
+     \centering
+     {\fontsize{24}{29}\selectfont\MakeUppercase{#1}\par}
+   \end{frame}}}
+
 % Statement-Folie (Magenta-Welle):  \neustastatement[Urheber:in]{Aussage}
 \newcommand\neustastatement[2][]{%
   {\neustastyle{navy}\neusta@iconfalse\def\neusta@bgimage{bg-wave}%

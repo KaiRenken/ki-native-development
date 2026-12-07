@@ -14,12 +14,12 @@
 
 \usepackage[ngerman]{babel}
 \usepackage[autostyle]{csquotes}
-\usetikzlibrary{shapes.symbols,shapes.geometric,arrows.meta,calc,decorations.pathmorphing}
+\usetikzlibrary{shapes.symbols,arrows.meta}
 \hyphenation{Akzeptanz-kriterien}
 
 \title[Agentic Engineering statt Vibe-Coding]{Agentic\\Engineering\\statt\\Vibe-Coding}
 \neustatitlefont{\fontsize{19}{22.5}\selectfont}
-\subtitle{Unser Entwicklungsworkflow mit Claude Code -- von der fachlichen Planung bis zur Abnahme auf Produktion}
+\subtitle{Unser Entwicklungsworkflow im Skills-Projekt -- von der fachlichen Planung bis zur Abnahme auf Produktion}
 \author{Kai Renken}
 \date{11.~Dezember 2026} % Vortragstermin; TODO: Anlass des Vortrags eintragen
 
@@ -149,14 +149,92 @@
 \satzfolie{Was passiert, wenn man die KI}{nicht einschränkt?}
 
 % -----------------------------------------------------------------------------
-%  Die Antwort ohne Worte: AI-Slop -- eine KI-generierte Schaufensterwerbung,
-%  überladen und voller Halluzinationen (Zeichnung: assets/ki-slop-burger.tex)
+%  Die Antwort ohne Worte: AI-Slop -- zwei echte KI-generierte Restaurant-
+%  Werbungen nebeneinander, gleich hoch, mit abgerundeten Ecken
 % -----------------------------------------------------------------------------
 \begin{frame}[plain,c]
-  \vspace*{2.5mm}% gleicht den Versatz der Plain-Folie aus: Bild mittig
+  \vspace*{2.5mm}% gleicht den Versatz der Plain-Folie aus: Bilder mittig
   \centering
-  \resizebox{120mm}{!}{\input{assets/ki-slop-burger}}
+  \begin{tikzpicture}
+    \foreach \bild/\x in {slop-1/0mm,slop-2/61.2mm} {
+      \node[anchor=south west,inner sep=0] (b) at (\x,0) {\includegraphics[height=76mm]{assets/\bild}};
+      % Ecken abrunden: alles außerhalb der gerundeten Bildkante übermalen
+      \fill[neustaNavy,even odd rule] ([shift={(-1mm,-1mm)}]b.south west) rectangle ([shift={(1mm,1mm)}]b.north east)
+        [rounded corners=2.5mm] (b.south west) rectangle (b.north east);}
+  \end{tikzpicture}
 \end{frame}
+
+% -----------------------------------------------------------------------------
+\begin{frame}{Was ist ein Harness?}{Agent = Modell + Harness -- das Modell schlägt vor, der Harness führt aus}
+  \centering
+  \makebox[\textwidth][c]{%
+  \begin{tikzpicture}[x=1mm,y=1mm]
+    % Spalten (x, Breite): Repo 0/31 · Harness 34/72 (innen: links 36/24, rechts 67/37) · Außenwelt 109/31
+    % Zeilen (y): Kontext -11..-28 · Berechtigungen -30.5..-38.5 · Hooks/Werkzeuge -41..-49
+    % --- Köpfe ---------------------------------------------------------------
+    \hnhead[fill=white,text=neustaNavy]{0}{31}{UNSER REPO}{Konfiguration, die wir pflegen}
+    \hnhead[fill=neustaGreen,text=neustaNavy]{34}{72}{HARNESS}{Claude Code -- macht aus dem Modell einen Agenten}
+    \hnhead[fill=neustaBlue,text=white]{109}{31}{\textcolor{neustaGreen}{AUSSENWELT}}{worauf der Agent wirkt}
+    \fill[wf lane] (0,-10) rectangle (31,-50);
+    \fill[wf lane] (34,-10) rectangle (106,-50);
+    \fill[wf lane] (109,-10) rectangle (140,-50);
+
+    % --- Repo: was das Modell liest (umrandet) und was der Harness erzwingt (gefüllt)
+    \wfcell[wf advice]{2}{-11}{27}{8}{\wfskill{CLAUDE.md + Rules}{Konventionen je Pfad}}
+    \wfcell[wf advice]{2}{-20}{27}{8}{\wfskill{Skills + Agenten}{Abläufe wie /story-umsetzen}}
+    \wfcell[wf ki]{2}{-30.5}{27}{8}{\wfskill{Permissions}{erlauben, verbieten, fragen}}
+    \wfcell[wf ki]{2}{-41}{27}{8}{\wfskill{Hooks}{md-Check nach jedem Edit}}
+
+    % --- Harness links: die Mechanik ----------------------------------------
+    \wfcell[hn part]{36}{-11}{24}{17}{\wfskill{Kontext}{lädt Anweisungen, Skills und Memory in den Prompt -- verdichtet, wenn er zu lang wird}}
+    \wfcell[hn part]{36}{-30.5}{24}{8}{\wfskill{Berechtigungen}{prüft jeden Aufruf}}
+    \wfcell[hn part]{36}{-41}{24}{8}{\wfskill{Hooks}{Skripte rund um Aufrufe}}
+
+    % --- Harness rechts: die Agenten-Schleife -------------------------------
+    \wfcell[hn model]{67}{-11}{37}{17}{{\fontsize{7.5}{8.5}\selectfont\bfseries MODELL\par}
+      Claude Opus -- austauschbar\par\vspace{0.8mm}
+      liest Text, schreibt Text:\\schlägt den nächsten Schritt vor}
+    \wfcell[hn part]{67}{-41}{37}{8}{\wfskill{Werkzeuge}{Dateien, Shell, Suche, MCP}}
+    \draw[hn flow] (75,-28) -- (75,-40.8);
+    \draw[hn flow] (96,-41) -- (96,-28.2);
+    \node[hn label,anchor=east] at (73.8,-30) {Tool-Aufruf};
+    \node[hn label,anchor=west] at (97.2,-39) {Ergebnis};
+    \node[hn label,align=center,text=white,text width=18mm] at (85.5,-34.5)
+      {{\fontsize{6}{7}\selectfont\bfseries Agenten-\\Schleife}\\[0.3mm]bis fertig};
+
+    % --- Verbindungen --------------------------------------------------------
+    \draw[hn rat]  (29,-15) -- (35.6,-15);
+    \draw[hn rat]  (29,-24) -- (35.6,-24);
+    \draw[hn fest] (29,-34.5) -- (35.6,-34.5);
+    \draw[hn fest] (29,-45) -- (35.6,-45);
+    \draw[hn flow] (60,-19.5) -- (66.6,-19.5);
+    \draw[hn flow] (60,-34.5) -- (74.6,-34.5);
+    \draw[hn flow] (60,-45) -- (66.6,-45);
+    \draw[hn flow] (104,-45) -- (108.6,-45);
+
+    % --- Außenwelt -----------------------------------------------------------
+    \node[anchor=north west,text width=27mm,inner sep=0,align=flush left,text=white,
+          font=\fontsize{5.8}{6.6}\selectfont] at (111,-12)
+      {\hnitem{Code und Doku}{Kotlin, Angular, Feature-mds}
+       \hnitem{Shell}{Maven, npm, git}
+       \hnitem{GitLab}{Board, Issues, MRs}
+       \hnitem{MCP-Server}{Grafana, Docs}
+       \hnitem{Mensch}{Rückfragen und Freigaben}};
+
+    % --- Die Lehre -----------------------------------------------------------
+    \fill[wf lane] (0,-51.5) rectangle (140,-59.5);
+    \node[anchor=west,inner sep=0,text width=133mm,text=white,align=flush left,
+          font=\fontsize{6}{7.2}\selectfont] at (4.5,-55.5)
+      {\hnfest\,{\color{neustaGreen}\bfseries Erzwingt der Harness:} Permissions und Hooks -- deterministisch,
+       das Modell kommt nicht daran vorbei.\\
+       \hnrat\,{\color{neustaGreen}\bfseries Liest das Modell:} CLAUDE.md, Rules, Skills -- wird meist befolgt,
+       aber nicht garantiert.\\
+       {\color{neustaGreen}\bfseries Daher:} Was immer gelten muss, gehört in den Harness -- nicht in den Prompt.};
+  \end{tikzpicture}}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+\neustakapitel{Der Workflow}
 
 % -----------------------------------------------------------------------------
 \begin{frame}{Der Weg einer Story über unser Board}{Die KI arbeitet nach Skills -- die Entscheidungen treffen Menschen}
@@ -297,6 +375,9 @@
 \end{frame}
 
 % -----------------------------------------------------------------------------
+\neustakapitel{Die Leitplanken}
+
+% -----------------------------------------------------------------------------
 \begin{frame}{Prüfungen und Gates}{Maschinen blockieren, die KI berät -- freigeben tun Menschen}
   \centering
   \makebox[\textwidth][c]{%
@@ -409,77 +490,11 @@
 \end{frame}
 
 % -----------------------------------------------------------------------------
-\satzfolie{Wenn du deinen Job nicht an die KI verlieren willst,}
-  {musst du ihn mit der KI selbst abschaffen und dabei einen neuen entstehen lassen!}
+\neustakapitel{Was wird aus meinem Job?}
 
 % -----------------------------------------------------------------------------
-\begin{frame}{Was ist ein Harness?}{Agent = Modell + Harness -- das Modell schlägt vor, der Harness führt aus}
-  \centering
-  \makebox[\textwidth][c]{%
-  \begin{tikzpicture}[x=1mm,y=1mm]
-    % Spalten (x, Breite): Repo 0/31 · Harness 34/72 (innen: links 36/24, rechts 67/37) · Außenwelt 109/31
-    % Zeilen (y): Kontext -11..-28 · Berechtigungen -30.5..-38.5 · Hooks/Werkzeuge -41..-49
-    % --- Köpfe ---------------------------------------------------------------
-    \hnhead[fill=white,text=neustaNavy]{0}{31}{UNSER REPO}{Konfiguration, die wir pflegen}
-    \hnhead[fill=neustaGreen,text=neustaNavy]{34}{72}{HARNESS}{Claude Code -- macht aus dem Modell einen Agenten}
-    \hnhead[fill=neustaBlue,text=white]{109}{31}{\textcolor{neustaGreen}{AUSSENWELT}}{worauf der Agent wirkt}
-    \fill[wf lane] (0,-10) rectangle (31,-50);
-    \fill[wf lane] (34,-10) rectangle (106,-50);
-    \fill[wf lane] (109,-10) rectangle (140,-50);
-
-    % --- Repo: was das Modell liest (umrandet) und was der Harness erzwingt (gefüllt)
-    \wfcell[wf advice]{2}{-11}{27}{8}{\wfskill{CLAUDE.md + Rules}{Konventionen je Pfad}}
-    \wfcell[wf advice]{2}{-20}{27}{8}{\wfskill{Skills + Agenten}{Abläufe wie /story-umsetzen}}
-    \wfcell[wf ki]{2}{-30.5}{27}{8}{\wfskill{Permissions}{erlauben, verbieten, fragen}}
-    \wfcell[wf ki]{2}{-41}{27}{8}{\wfskill{Hooks}{md-Check nach jedem Edit}}
-
-    % --- Harness links: die Mechanik ----------------------------------------
-    \wfcell[hn part]{36}{-11}{24}{17}{\wfskill{Kontext}{lädt Anweisungen, Skills und Memory in den Prompt -- verdichtet, wenn er zu lang wird}}
-    \wfcell[hn part]{36}{-30.5}{24}{8}{\wfskill{Berechtigungen}{prüft jeden Aufruf}}
-    \wfcell[hn part]{36}{-41}{24}{8}{\wfskill{Hooks}{Skripte rund um Aufrufe}}
-
-    % --- Harness rechts: die Agenten-Schleife -------------------------------
-    \wfcell[hn model]{67}{-11}{37}{17}{{\fontsize{7.5}{8.5}\selectfont\bfseries MODELL\par}
-      Claude Opus -- austauschbar\par\vspace{0.8mm}
-      liest Text, schreibt Text:\\schlägt den nächsten Schritt vor}
-    \wfcell[hn part]{67}{-41}{37}{8}{\wfskill{Werkzeuge}{Dateien, Shell, Suche, MCP}}
-    \draw[hn flow] (75,-28) -- (75,-40.8);
-    \draw[hn flow] (96,-41) -- (96,-28.2);
-    \node[hn label,anchor=east] at (73.8,-30) {Tool-Aufruf};
-    \node[hn label,anchor=west] at (97.2,-39) {Ergebnis};
-    \node[hn label,align=center,text=white,text width=18mm] at (85.5,-34.5)
-      {{\fontsize{6}{7}\selectfont\bfseries Agenten-\\Schleife}\\[0.3mm]bis fertig};
-
-    % --- Verbindungen --------------------------------------------------------
-    \draw[hn rat]  (29,-15) -- (35.6,-15);
-    \draw[hn rat]  (29,-24) -- (35.6,-24);
-    \draw[hn fest] (29,-34.5) -- (35.6,-34.5);
-    \draw[hn fest] (29,-45) -- (35.6,-45);
-    \draw[hn flow] (60,-19.5) -- (66.6,-19.5);
-    \draw[hn flow] (60,-34.5) -- (74.6,-34.5);
-    \draw[hn flow] (60,-45) -- (66.6,-45);
-    \draw[hn flow] (104,-45) -- (108.6,-45);
-
-    % --- Außenwelt -----------------------------------------------------------
-    \node[anchor=north west,text width=27mm,inner sep=0,align=flush left,text=white,
-          font=\fontsize{5.8}{6.6}\selectfont] at (111,-12)
-      {\hnitem{Code und Doku}{Kotlin, Angular, Feature-mds}
-       \hnitem{Shell}{Maven, npm, git}
-       \hnitem{GitLab}{Board, Issues, MRs}
-       \hnitem{MCP-Server}{Grafana, Docs}
-       \hnitem{Mensch}{Rückfragen und Freigaben}};
-
-    % --- Die Lehre -----------------------------------------------------------
-    \fill[wf lane] (0,-51.5) rectangle (140,-59.5);
-    \node[anchor=west,inner sep=0,text width=133mm,text=white,align=flush left,
-          font=\fontsize{6}{7.2}\selectfont] at (4.5,-55.5)
-      {\hnfest\,{\color{neustaGreen}\bfseries Erzwingt der Harness:} Permissions und Hooks -- deterministisch,
-       das Modell kommt nicht daran vorbei.\\
-       \hnrat\,{\color{neustaGreen}\bfseries Liest das Modell:} CLAUDE.md, Rules, Skills -- wird meist befolgt,
-       aber nicht garantiert.\\
-       {\color{neustaGreen}\bfseries Daher:} Was immer gelten muss, gehört in den Harness -- nicht in den Prompt.};
-  \end{tikzpicture}}
-\end{frame}
+\satzfolie{Wenn du deinen Job nicht an die KI verlieren willst,}
+  {musst du ihn mit der KI selbst abschaffen und dabei einen neuen entstehen lassen!}
 
 % -----------------------------------------------------------------------------
 \begin{frame}{Wer kann was besser?}{Der Mensch entscheidet und lenkt -- die KI setzt um}
@@ -515,10 +530,10 @@
 \end{frame}
 
 % -----------------------------------------------------------------------------
-%  Ausblick: Software-Factory (Story #272) -- das Board von Folie 2, reduziert auf
+%  Ausblick: Software-Factory -- das Board der Workflow-Folie, reduziert auf
 %  das, was sich ändert: hell = neu oder geändert, gedimmt = wie heute
 % -----------------------------------------------------------------------------
-\begin{frame}{Blick in die Zukunft: Software-Factory}{Story \#272: nachts setzt die KI um, morgens testet der Mensch}
+\begin{frame}{Blick in die Zukunft: Software-Factory}{Nachts setzt die KI um, morgens testet der Mensch}
   \centering
   \makebox[\textwidth][c]{%
   \begin{tikzpicture}[x=1mm,y=1mm]
