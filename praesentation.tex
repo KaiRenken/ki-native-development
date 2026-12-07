@@ -14,7 +14,7 @@
 
 \usepackage[ngerman]{babel}
 \usepackage[autostyle]{csquotes}
-\usetikzlibrary{shapes.symbols,arrows.meta}
+\usetikzlibrary{shapes.symbols,shapes.geometric,arrows.meta,calc,decorations.pathmorphing}
 \hyphenation{Akzeptanz-kriterien}
 
 \title[Agentic Engineering statt Vibe-Coding]{Agentic\\Engineering\\statt\\Vibe-Coding}
@@ -123,11 +123,40 @@
   wf new/.style={fill=neustaGreen,text=neustaNavy,rounded corners=0.6mm,inner xsep=0.8mm,
     inner ysep=0.35mm,font=\fontsize{4.6}{5}\selectfont\bfseries},
 }
+% Statement im Stil von \neustastatement, aber für einen langen Satz:
+% kleiner, nicht in Versalien und oben im freien Bereich über der Welle
+%   \satzfolie{weißer Anfang}{grüner, fetter Schluss}
+\newcommand\satzfolie[2]{%
+  {\setbeamertemplate{background}{%
+     \begin{tikzpicture}
+       \useasboundingbox (0,0) rectangle (\paperwidth,\paperheight);
+       \node[anchor=south west,inner sep=0] at (0,0)
+         {\includegraphics[width=\paperwidth,height=\paperheight]{assets/bg-wave}};
+       \node[anchor=north west,inner sep=0,text width=132mm,align=left,
+             font=\fontsize{19}{24}\selectfont,
+             execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}]
+         at (12mm,\paperheight-9mm)
+         {\textcolor{white}{#1} \textcolor{neustaGreen}{\bfseries #2}};
+     \end{tikzpicture}}%
+   \begin{frame}[plain]\end{frame}}}
 
 \begin{document}
 
 % -----------------------------------------------------------------------------
 \neustatitleframe
+
+% -----------------------------------------------------------------------------
+\satzfolie{Was passiert, wenn man die KI}{nicht einschränkt?}
+
+% -----------------------------------------------------------------------------
+%  Die Antwort ohne Worte: AI-Slop -- eine KI-generierte Schaufensterwerbung,
+%  überladen und voller Halluzinationen (Zeichnung: assets/ki-slop-burger.tex)
+% -----------------------------------------------------------------------------
+\begin{frame}[plain,c]
+  \vspace*{2.5mm}% gleicht den Versatz der Plain-Folie aus: Bild mittig
+  \centering
+  \resizebox{120mm}{!}{\input{assets/ki-slop-burger}}
+\end{frame}
 
 % -----------------------------------------------------------------------------
 \begin{frame}{Der Weg einer Story über unser Board}{Die KI arbeitet nach Skills -- die Entscheidungen treffen Menschen}
@@ -380,23 +409,8 @@
 \end{frame}
 
 % -----------------------------------------------------------------------------
-%  Statement im Stil von \neustastatement, aber für einen langen Satz:
-%  kleiner, nicht in Versalien und oben im freien Bereich über der Welle
-% -----------------------------------------------------------------------------
-{\setbeamertemplate{background}{%
-   \begin{tikzpicture}
-     \useasboundingbox (0,0) rectangle (\paperwidth,\paperheight);
-     \node[anchor=south west,inner sep=0] at (0,0)
-       {\includegraphics[width=\paperwidth,height=\paperheight]{assets/bg-wave}};
-     \node[anchor=north west,inner sep=0,text width=132mm,align=left,
-           font=\fontsize{19}{24}\selectfont,
-           execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}]
-       at (12mm,\paperheight-9mm)
-       {\textcolor{white}{Wenn du deinen Job nicht an die KI verlieren willst,}
-        \textcolor{neustaGreen}{\bfseries musst du ihn mit der KI selbst abschaffen
-        und dabei einen neuen entstehen lassen!}};
-   \end{tikzpicture}}%
- \begin{frame}[plain]\end{frame}}
+\satzfolie{Wenn du deinen Job nicht an die KI verlieren willst,}
+  {musst du ihn mit der KI selbst abschaffen und dabei einen neuen entstehen lassen!}
 
 % -----------------------------------------------------------------------------
 \begin{frame}{Was ist ein Harness?}{Agent = Modell + Harness -- das Modell schlägt vor, der Harness führt aus}
