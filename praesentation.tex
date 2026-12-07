@@ -94,6 +94,34 @@
 \newcommand\vski{{\color{neustaGreen}\ensuremath{\blacksquare}}}
 \newcommand\menschitem{\vsitem{\vsmensch}{white}}
 \newcommand\kiitem{\vsitem{\vski}{neustaGreen}}
+% Harness-Schaubild: Repo-Konfiguration -> Harness (mit Modell) -> Außenwelt
+\tikzset{
+  hn head/.style={anchor=north west,rounded corners=1.2mm,minimum height=9mm,inner xsep=2mm,
+    inner ysep=1.2mm,align=flush left,font=\fontsize{5.6}{6.6}\selectfont},
+  hn part/.style={rounded corners=1.2mm,fill=neustaBlue,text=white,align=flush left,
+    inner sep=1mm,font=\fontsize{5.6}{6.6}\selectfont},
+  hn model/.style={rounded corners=1.2mm,fill=neustaPurple,text=white,align=center,
+    inner sep=1mm,font=\fontsize{5.6}{6.6}\selectfont},
+  hn label/.style={inner sep=0,text=white!75!neustaNavy,font=\fontsize{5.6}{6.6}\selectfont},
+  % erzwingt der Harness: durchgezogen · liest das Modell: gestrichelt
+  hn fest/.style={neustaGreen,line width=0.6pt,-{Stealth[length=1.5mm]}},
+  hn rat/.style={neustaGreen,line width=0.5pt,dashed,-{Stealth[length=1.5mm]}},
+  hn flow/.style={white,line width=0.5pt,-{Stealth[length=1.5mm]}},
+}
+% Spaltenkopf:  \hnhead[stil]{x}{breite}{Titel}{Unterzeile}
+\newcommand\hnhead[5][]{%
+  \pgfmathsetmacro\hntw{#3-4}%
+  \node[hn head,#1,minimum width=#3mm,text width=\hntw mm] at (#2,0)
+    {{\fontsize{7.5}{8.5}\selectfont\bfseries #4}\\[0.6mm]#5};}
+\newcommand\hnitem[2]{\qgitem{#1}{#2}\vspace{1.1mm}}
+\newcommand\hnfest{{\color{neustaGreen}\ensuremath{\blacksquare}}}
+\newcommand\hnrat{{\color{neustaGreen}\ensuremath{\square}}}
+% Ausblick Software-Factory: Spalte bleibt wie heute (abgedunkelt bis Ende Team-Bahn), neue Lane
+\newcommand\wfdim[2]{\fill[neustaNavy,opacity=0.62] (#1,-10) rectangle ({#1+#2},-46);}
+\tikzset{
+  wf new/.style={fill=neustaGreen,text=neustaNavy,rounded corners=0.6mm,inner xsep=0.8mm,
+    inner ysep=0.35mm,font=\fontsize{4.6}{5}\selectfont\bfseries},
+}
 
 \begin{document}
 
@@ -370,6 +398,75 @@
  \begin{frame}[plain]\end{frame}}
 
 % -----------------------------------------------------------------------------
+\begin{frame}{Was ist ein Harness?}{Agent = Modell + Harness -- das Modell schlägt vor, der Harness führt aus}
+  \centering
+  \makebox[\textwidth][c]{%
+  \begin{tikzpicture}[x=1mm,y=1mm]
+    % Spalten (x, Breite): Repo 0/31 · Harness 34/72 (innen: links 36/24, rechts 67/37) · Außenwelt 109/31
+    % Zeilen (y): Kontext -11..-28 · Berechtigungen -30.5..-38.5 · Hooks/Werkzeuge -41..-49
+    % --- Köpfe ---------------------------------------------------------------
+    \hnhead[fill=white,text=neustaNavy]{0}{31}{UNSER REPO}{Konfiguration, die wir pflegen}
+    \hnhead[fill=neustaGreen,text=neustaNavy]{34}{72}{HARNESS}{Claude Code -- macht aus dem Modell einen Agenten}
+    \hnhead[fill=neustaBlue,text=white]{109}{31}{\textcolor{neustaGreen}{AUSSENWELT}}{worauf der Agent wirkt}
+    \fill[wf lane] (0,-10) rectangle (31,-50);
+    \fill[wf lane] (34,-10) rectangle (106,-50);
+    \fill[wf lane] (109,-10) rectangle (140,-50);
+
+    % --- Repo: was das Modell liest (umrandet) und was der Harness erzwingt (gefüllt)
+    \wfcell[wf advice]{2}{-11}{27}{8}{\wfskill{CLAUDE.md + Rules}{Konventionen je Pfad}}
+    \wfcell[wf advice]{2}{-20}{27}{8}{\wfskill{Skills + Agenten}{Abläufe wie /story-umsetzen}}
+    \wfcell[wf ki]{2}{-30.5}{27}{8}{\wfskill{Permissions}{erlauben, verbieten, fragen}}
+    \wfcell[wf ki]{2}{-41}{27}{8}{\wfskill{Hooks}{md-Check nach jedem Edit}}
+
+    % --- Harness links: die Mechanik ----------------------------------------
+    \wfcell[hn part]{36}{-11}{24}{17}{\wfskill{Kontext}{lädt Anweisungen, Skills und Memory in den Prompt -- verdichtet, wenn er zu lang wird}}
+    \wfcell[hn part]{36}{-30.5}{24}{8}{\wfskill{Berechtigungen}{prüft jeden Aufruf}}
+    \wfcell[hn part]{36}{-41}{24}{8}{\wfskill{Hooks}{Skripte rund um Aufrufe}}
+
+    % --- Harness rechts: die Agenten-Schleife -------------------------------
+    \wfcell[hn model]{67}{-11}{37}{17}{{\fontsize{7.5}{8.5}\selectfont\bfseries MODELL\par}
+      Claude Opus -- austauschbar\par\vspace{0.8mm}
+      liest Text, schreibt Text:\\schlägt den nächsten Schritt vor}
+    \wfcell[hn part]{67}{-41}{37}{8}{\wfskill{Werkzeuge}{Dateien, Shell, Suche, MCP}}
+    \draw[hn flow] (75,-28) -- (75,-40.8);
+    \draw[hn flow] (96,-41) -- (96,-28.2);
+    \node[hn label,anchor=east] at (73.8,-30) {Tool-Aufruf};
+    \node[hn label,anchor=west] at (97.2,-39) {Ergebnis};
+    \node[hn label,align=center,text=white,text width=18mm] at (85.5,-34.5)
+      {{\fontsize{6}{7}\selectfont\bfseries Agenten-\\Schleife}\\[0.3mm]bis fertig};
+
+    % --- Verbindungen --------------------------------------------------------
+    \draw[hn rat]  (29,-15) -- (35.6,-15);
+    \draw[hn rat]  (29,-24) -- (35.6,-24);
+    \draw[hn fest] (29,-34.5) -- (35.6,-34.5);
+    \draw[hn fest] (29,-45) -- (35.6,-45);
+    \draw[hn flow] (60,-19.5) -- (66.6,-19.5);
+    \draw[hn flow] (60,-34.5) -- (74.6,-34.5);
+    \draw[hn flow] (60,-45) -- (66.6,-45);
+    \draw[hn flow] (104,-45) -- (108.6,-45);
+
+    % --- Außenwelt -----------------------------------------------------------
+    \node[anchor=north west,text width=27mm,inner sep=0,align=flush left,text=white,
+          font=\fontsize{5.8}{6.6}\selectfont] at (111,-12)
+      {\hnitem{Code und Doku}{Kotlin, Angular, Feature-mds}
+       \hnitem{Shell}{Maven, npm, git}
+       \hnitem{GitLab}{Board, Issues, MRs}
+       \hnitem{MCP-Server}{Grafana, Docs}
+       \hnitem{Mensch}{Rückfragen und Freigaben}};
+
+    % --- Die Lehre -----------------------------------------------------------
+    \fill[wf lane] (0,-51.5) rectangle (140,-59.5);
+    \node[anchor=west,inner sep=0,text width=133mm,text=white,align=flush left,
+          font=\fontsize{6}{7.2}\selectfont] at (4.5,-55.5)
+      {\hnfest\,{\color{neustaGreen}\bfseries Erzwingt der Harness:} Permissions und Hooks -- deterministisch,
+       das Modell kommt nicht daran vorbei.\\
+       \hnrat\,{\color{neustaGreen}\bfseries Liest das Modell:} CLAUDE.md, Rules, Skills -- wird meist befolgt,
+       aber nicht garantiert.\\
+       {\color{neustaGreen}\bfseries Daher:} Was immer gelten muss, gehört in den Harness -- nicht in den Prompt.};
+  \end{tikzpicture}}
+\end{frame}
+
+% -----------------------------------------------------------------------------
 \begin{frame}{Wer kann was besser?}{Der Mensch entscheidet und lenkt -- die KI setzt um}
   \centering
   \makebox[\textwidth][c]{%
@@ -399,6 +496,96 @@
        dazwischen arbeitet die KI nach Skills.\\
        {\color{neustaGreen}\bfseries Der neue Job:} entscheiden, Grenzen setzen, lenken -- und prüfen,
        was die KI daraus macht.};
+  \end{tikzpicture}}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+%  Ausblick: Software-Factory (Story #272) -- das Board von Folie 2, reduziert auf
+%  das, was sich ändert: hell = neu oder geändert, gedimmt = wie heute
+% -----------------------------------------------------------------------------
+\begin{frame}{Blick in die Zukunft: Software-Factory}{Story \#272: nachts setzt die KI um, morgens testet der Mensch}
+  \centering
+  \makebox[\textwidth][c]{%
+  \begin{tikzpicture}[x=1mm,y=1mm]
+    % Spalten (x, Breite): Backlog 4.5/9 · Technische Planung 14.5/20 · Ready 4 Development 35.5/12
+    %   In Development 48.5/21 · KI MRs 70.5/22 · Review 93.5/10 · Ready 4 Release 104.5/14
+    %   Release 119.5/9.5 · PO Abnahme 130/10
+    % --- Bahnen: PO, KI, Team ----------------------------------------------
+    \fill[wf lane] (0,-10) rectangle (140,-15.5);
+    \fill[wf lane] (0,-16.5) rectangle (140,-33.5);
+    \fill[wf lane] (0,-34.5) rectangle (140,-45.5);
+    \node[wf lanelabel,text=white]       at (2.1,-12.75)  {PO};
+    \node[wf lanelabel,text=neustaGreen] at (2.1,-25)     {KI};
+    \node[wf lanelabel,text=white]       at (2.1,-40)     {TEAM};
+
+    % --- Board-Spalten: gedimmt, was bleibt wie heute ------------------------
+    \wfhead[wf ghost,signal from=nowhere]{4.5}{9}{Backlog}
+    \wfhead{14.5}{20}{Technische\\Planung}
+    \wfhead[wf ghost]{35.5}{12}{Ready 4\\Development}
+    \wfhead{48.5}{21}{In\\Development}
+    \wfhead{70.5}{22}{KI MRs}
+    \wfhead[wf ghost]{93.5}{10}{Review}
+    \wfhead{104.5}{14}{Ready 4\\Release}
+    \wfhead[wf ghost,fill=neustaMagenta!30!neustaNavy]{119.5}{9.5}{Release}
+    \wfhead[wf ghost]{130}{10}{PO\\Abnahme}
+    \node[circle,fill=neustaGreen,text=neustaNavy,inner sep=0,minimum size=5.2mm,
+          font=\small\bfseries] (done) at (144.5,-4.5) {\ensuremath{\checkmark}};
+    \node[font=\fontsize{5.6}{6.6}\selectfont,text=white,anchor=north,inner sep=0]
+      at ([yshift=-0.7mm]done.south) {closed};
+    % die beiden neuen Lanes
+    \node[wf new] at (81.5,0.4) {NEU};
+    \node[wf new] at (111.5,0.4) {NEU};
+
+    % --- gedimmte Spalten ---------------------------------------------------
+    \wfdim{4.5}{9}    \node[wf skip] at (9,-25)      {wie\\heute};
+    \wfdim{35.5}{12}  \node[wf skip] at (41.5,-25)   {wie\\heute};
+    \wfdim{119.5}{9.5}\node[wf skip] at (124.25,-25) {wie\\heute};
+    \wfdim{130}{10}   \node[wf skip] at (135,-25)    {wie\\heute};
+    \wfdim{93.5}{10}  \node[wf skip] at (98.5,-21.5) {entfällt};
+    \node[wf skip,font=\fontsize{4.6}{5.6}\selectfont] at (98.5,-26) {außer nach\\Hand-\\arbeit};
+    \node[wf skip] at (70,-12.75) {für den PO ändert sich nichts};
+
+    % --- Technische Planung: welche Story darf in die Nacht? ----------------
+    \wfcell[wf ki]{14.5}{-17.5}{20}{15}{\wfskill{/story-technisch-\\planen}{fragt neu:\\automatisch umsetzen?}}
+    \wfcell[wf human]{14.5}{-35.5}{20}{9}{\wfdecide entscheidet über das Label}
+
+    % --- In Development: der Nachtlauf --------------------------------------
+    \wfcell[hn model,align=flush left]{48.5}{-17.5}{21}{15}{\wfskill{Nachtlauf}{interne KI setzt um\\und reviewt}%
+      \par\vspace{0.6mm}{\color{white!80!neustaPurple}eigener Zweig,\\eine Story je Nacht}}
+    \wfcell[wf none]{48.5}{-35.5}{21}{9}{kein Mensch --\\die KI entscheidet\\und protokolliert}
+
+    % --- KI MRs: morgens testen statt Code reviewen -------------------------
+    \wfcell[wf ki]{70.5}{-17.5}{22}{15}{\wfskill{/ki-mr-testen}{zeigt Bericht und\\Entscheidungen,\\leitet den Test an,\\mergt}}
+    \wfcell[wf human]{70.5}{-35.5}{22}{9}{\wfdecide testet und beurteilt die Entscheidungen}
+    \draw[neustaGreen,line width=0.6pt,-{Stealth[length=1.6mm]}] (92.3,-31) -- (104.3,-31);
+
+    % --- Ready 4 Release: wartet nur noch aufs Release ----------------------
+    \wfcell[wf none]{104.5}{-17.5}{14}{15}{getestet\\und reviewt --\\wartet aufs\\Release}
+
+    % --- Legende -------------------------------------------------------------
+    \begin{scope}[font=\fontsize{6}{7}\selectfont,every node/.style={anchor=west,inner sep=0,text=white}]
+      \fill[rounded corners=0.6mm,neustaGreen] (4.5,-48.8) rectangle ++(3.2,2.4);
+      \node at (9,-47.6) {KI nach Skill (Claude Code)};
+      \fill[rounded corners=0.6mm,neustaPurple] (42,-48.8) rectangle ++(3.2,2.4);
+      \node at (46.5,-47.6) {interne KI im Nachtlauf};
+      \fill[rounded corners=0.6mm,white] (77,-48.8) rectangle ++(3.2,2.4);
+      \node[text=neustaMagenta] at (77.6,-47.6) {\ensuremath{\blacklozenge}};
+      \node at (81.5,-47.6) {Mensch entscheidet};
+      \fill[rounded corners=0.6mm,neustaBlue!28!neustaNavy,draw=white!45!neustaNavy,line width=0.3pt]
+        (106,-48.8) rectangle ++(3.2,2.4);
+      \node at (110.5,-47.6) {bleibt wie heute};
+    \end{scope}
+
+    % --- Was sich ändert -----------------------------------------------------
+    \fill[wf lane] (0,-50) rectangle (140,-58);
+    \node[anchor=west,inner sep=0,text width=133mm,text=white,align=flush left,
+          font=\fontsize{6}{7.2}\selectfont] at (4.5,-54)
+      {{\color{neustaGreen}\bfseries Umsetzen und reviewen:} nachts die interne KI statt Claude Code im Dialog --
+       eine Story je Nacht, auf eigenem Zweig.\\
+       {\color{neustaGreen}\bfseries Der Mensch:} testet morgens und beurteilt die Entscheidungen der Nacht --
+       statt Code-Review; erst dann wird gemergt.\\
+       {\color{neustaGreen}\bfseries Neu am Board:} KI MRs und Ready 4 Release -- Stories ohne Label nehmen
+       weiter den heutigen Weg.};
   \end{tikzpicture}}
 \end{frame}
 
