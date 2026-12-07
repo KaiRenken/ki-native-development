@@ -95,28 +95,25 @@
 \newcommand\vski{{\color{neustaGreen}\ensuremath{\blacksquare}}}
 \newcommand\menschitem{\vsitem{\vsmensch}{white}}
 \newcommand\kiitem{\vsitem{\vski}{neustaGreen}}
-% Harness-Schaubild: Repo-Konfiguration -> Harness (mit Modell) -> Außenwelt
+% Begriffs-Schaubild: Mensch -> Agent (Modell <-> Harness) -> Welt
 \tikzset{
-  hn head/.style={anchor=north west,rounded corners=1.2mm,minimum height=9mm,inner xsep=2mm,
-    inner ysep=1.2mm,align=flush left,font=\fontsize{5.6}{6.6}\selectfont},
   hn part/.style={rounded corners=1.2mm,fill=neustaBlue,text=white,align=flush left,
     inner sep=1mm,font=\fontsize{5.6}{6.6}\selectfont},
   hn model/.style={rounded corners=1.2mm,fill=neustaPurple,text=white,align=center,
     inner sep=1mm,font=\fontsize{5.6}{6.6}\selectfont},
   hn label/.style={inner sep=0,text=white!75!neustaNavy,font=\fontsize{5.6}{6.6}\selectfont},
-  % erzwingt der Harness: durchgezogen · liest das Modell: gestrichelt
-  hn fest/.style={neustaGreen,line width=0.6pt,-{Stealth[length=1.5mm]}},
-  hn rat/.style={neustaGreen,line width=0.5pt,dashed,-{Stealth[length=1.5mm]}},
   hn flow/.style={white,line width=0.5pt,-{Stealth[length=1.5mm]}},
 }
-% Spaltenkopf:  \hnhead[stil]{x}{breite}{Titel}{Unterzeile}
-\newcommand\hnhead[5][]{%
-  \pgfmathsetmacro\hntw{#3-4}%
-  \node[hn head,#1,minimum width=#3mm,text width=\hntw mm] at (#2,0)
-    {{\fontsize{7.5}{8.5}\selectfont\bfseries #4}\\[0.6mm]#5};}
-\newcommand\hnitem[2]{\qgitem{#1}{#2}\vspace{1.1mm}}
-\newcommand\hnfest{{\color{neustaGreen}\ensuremath{\blacksquare}}}
-\newcommand\hnrat{{\color{neustaGreen}\ensuremath{\square}}}
+% Begriffskarte:  \begriff{x}{kopfstil}{Begriff}{Erklärung}{Beispiele}
+\newcommand\begriff[5]{%
+  \node[#2,anchor=north west,rounded corners=1.2mm,minimum width=44.5mm,minimum height=7mm,
+        text width=40.5mm,inner xsep=2mm,align=flush left,font=\fontsize{7.5}{8.5}\selectfont\bfseries]
+    at (#1,-29) {#3};
+  \fill[wf lane] (#1,-37) rectangle ({#1+44.5},-51.5);
+  \node[anchor=north west,text width=40.5mm,inner sep=0,align=flush left,text=white,
+        font=\fontsize{6.3}{7.6}\selectfont] at ({#1+2},-39) {#4};
+  \node[anchor=base west,inner sep=0,text=white!72!neustaNavy,font=\fontsize{5.8}{6.8}\selectfont]
+    at ({#1+2},-49.5) {z.\,B. #5};}
 % Ausblick Software-Factory: Spalte bleibt wie heute (abgedunkelt bis Ende Team-Bahn), neue Lane
 \newcommand\wfdim[2]{\fill[neustaNavy,opacity=0.62] (#1,-10) rectangle ({#1+#2},-46);}
 \tikzset{
@@ -149,87 +146,65 @@
 \satzfolie{Was passiert, wenn man die KI}{nicht einschränkt?}
 
 % -----------------------------------------------------------------------------
-%  Die Antwort ohne Worte: AI-Slop -- zwei echte KI-generierte Restaurant-
-%  Werbungen nebeneinander, gleich hoch, mit abgerundeten Ecken
+%  Die Antwort: AI-Slop -- eine echte KI-generierte Restaurant-Werbung,
+%  rechts mit abgerundeten Ecken, links davon nur „Sowas…“
 % -----------------------------------------------------------------------------
 \begin{frame}[plain,c]
-  \vspace*{2.5mm}% gleicht den Versatz der Plain-Folie aus: Bilder mittig
+  \vspace*{2.5mm}% gleicht den Versatz der Plain-Folie aus: Bild mittig
   \centering
-  \begin{tikzpicture}
-    \foreach \bild/\x in {slop-1/0mm,slop-2/61.2mm} {
-      \node[anchor=south west,inner sep=0] (b) at (\x,0) {\includegraphics[height=76mm]{assets/\bild}};
-      % Ecken abrunden: alles außerhalb der gerundeten Bildkante übermalen
-      \fill[neustaNavy,even odd rule] ([shift={(-1mm,-1mm)}]b.south west) rectangle ([shift={(1mm,1mm)}]b.north east)
-        [rounded corners=2.5mm] (b.south west) rectangle (b.north east);}
+  \begin{tikzpicture}[x=1mm,y=1mm]
+    \useasboundingbox (0,0) rectangle (140,76);
+    \node[anchor=east,inner sep=0,text=neustaGreen,font=\fontsize{28}{34}\selectfont\bfseries]
+      at (62,38) {Sowas\dots};
+    \node[anchor=south west,inner sep=0] (b) at (72,0) {\includegraphics[height=76mm]{assets/slop-1}};
+    % Ecken abrunden: alles außerhalb der gerundeten Bildkante übermalen
+    \fill[neustaNavy,even odd rule] ([shift={(-1mm,-1mm)}]b.south west) rectangle ([shift={(1mm,1mm)}]b.north east)
+      [rounded corners=2.5mm] (b.south west) rectangle (b.north east);
   \end{tikzpicture}
 \end{frame}
 
 % -----------------------------------------------------------------------------
-\begin{frame}{Was ist ein Harness?}{Agent = Modell + Harness -- das Modell schlägt vor, der Harness führt aus}
+\begin{frame}{Modell, Agent, Harness -- was ist was?}{Agent = Modell + Harness: das Modell denkt, der Harness handelt}
   \centering
   \makebox[\textwidth][c]{%
   \begin{tikzpicture}[x=1mm,y=1mm]
-    % Spalten (x, Breite): Repo 0/31 · Harness 34/72 (innen: links 36/24, rechts 67/37) · Außenwelt 109/31
-    % Zeilen (y): Kontext -11..-28 · Berechtigungen -30.5..-38.5 · Hooks/Werkzeuge -41..-49
-    % --- Köpfe ---------------------------------------------------------------
-    \hnhead[fill=white,text=neustaNavy]{0}{31}{UNSER REPO}{Konfiguration, die wir pflegen}
-    \hnhead[fill=neustaGreen,text=neustaNavy]{34}{72}{HARNESS}{Claude Code -- macht aus dem Modell einen Agenten}
-    \hnhead[fill=neustaBlue,text=white]{109}{31}{\textcolor{neustaGreen}{AUSSENWELT}}{worauf der Agent wirkt}
-    \fill[wf lane] (0,-10) rectangle (31,-50);
-    \fill[wf lane] (34,-10) rectangle (106,-50);
-    \fill[wf lane] (109,-10) rectangle (140,-50);
+    % --- Schaubild: Mensch -> Agent (Modell <-> Harness) -> Welt --------------
+    % Spalten (x, Breite): Mensch 0/16 · Agent 22/82 (Modell 26/30, Harness 70/30) · Welt 108/32
+    \fill[wf lane,draw=neustaGreen,line width=0.6pt] (22,0) rectangle (104,-26);
+    \node[anchor=north west,inner sep=0,text=neustaGreen,font=\fontsize{7.5}{8.5}\selectfont\bfseries]
+      at (24.5,-2) {AGENT};
+    \wfcell[wf human,align=center]{0}{-7.5}{16}{15.5}{{\bfseries MENSCH\par}\vspace{0.6mm}gibt die\\Aufgabe}
+    \wfcell[hn model]{26}{-7.5}{30}{15.5}{{\fontsize{7.5}{8.5}\selectfont\bfseries MODELL\par}\vspace{0.6mm}
+      {\bfseries denkt:}\\schlägt den nächsten\\Schritt vor}
+    \wfcell[wf ki,align=center]{70}{-7.5}{30}{15.5}{{\fontsize{7.5}{8.5}\selectfont\bfseries HARNESS\par}\vspace{0.6mm}
+      {\bfseries handelt:}\\führt den Schritt aus,\\meldet das Ergebnis}
+    \wfcell[hn part,align=center]{108}{-7.5}{32}{15.5}{{\fontsize{7.5}{8.5}\selectfont\bfseries WELT\par}\vspace{0.6mm}
+      Dateien, Shell,\\Web, APIs}
+    \draw[hn flow] (16.4,-15.25) -- (21.6,-15.25);
+    \draw[hn flow] (56.4,-12.5) -- (69.6,-12.5);
+    \draw[hn flow] (69.6,-18) -- (56.4,-18);
+    \node[hn label,above=0.5mm] at (63,-12.5) {Tool-Aufruf};
+    \node[hn label] at (63,-15.25) {bis fertig};
+    \node[hn label,below=0.5mm] at (63,-18) {Ergebnis};
+    \draw[hn flow] (100.4,-15.25) -- (107.6,-15.25);
 
-    % --- Repo: was das Modell liest (umrandet) und was der Harness erzwingt (gefüllt)
-    \wfcell[wf advice]{2}{-11}{27}{8}{\wfskill{CLAUDE.md + Rules}{Konventionen je Pfad}}
-    \wfcell[wf advice]{2}{-20}{27}{8}{\wfskill{Skills + Agenten}{Abläufe wie /story-umsetzen}}
-    \wfcell[wf ki]{2}{-30.5}{27}{8}{\wfskill{Permissions}{erlauben, verbieten, fragen}}
-    \wfcell[wf ki]{2}{-41}{27}{8}{\wfskill{Hooks}{md-Check nach jedem Edit}}
+    % --- Die drei Begriffe ----------------------------------------------------
+    \begriff{0}{fill=neustaPurple,text=white}{MODELL}
+      {Ein Sprachmodell: liest Text und schreibt Text -- selbst tun kann es nichts.}
+      {Claude Opus, GPT, Gemini}
+    \begriff{47.75}{fill=neustaGreen,text=neustaNavy}{HARNESS}
+      {Die Software um das Modell: gibt ihm Werkzeuge, führt seine Schritte aus und setzt Grenzen.}
+      {Claude Code, Codex CLI, OpenCode}
+    \begriff{95.5}{fill=neustaBlue,text=neustaGreen,draw=neustaGreen,line width=0.6pt}{AGENT}
+      {Modell + Harness: erledigt eine Aufgabe selbstständig in einer Schleife.}
+      {Claude Code mit Claude Opus}
 
-    % --- Harness links: die Mechanik ----------------------------------------
-    \wfcell[hn part]{36}{-11}{24}{17}{\wfskill{Kontext}{lädt Anweisungen, Skills und Memory in den Prompt -- verdichtet, wenn er zu lang wird}}
-    \wfcell[hn part]{36}{-30.5}{24}{8}{\wfskill{Berechtigungen}{prüft jeden Aufruf}}
-    \wfcell[hn part]{36}{-41}{24}{8}{\wfskill{Hooks}{Skripte rund um Aufrufe}}
-
-    % --- Harness rechts: die Agenten-Schleife -------------------------------
-    \wfcell[hn model]{67}{-11}{37}{17}{{\fontsize{7.5}{8.5}\selectfont\bfseries MODELL\par}
-      Claude Opus -- austauschbar\par\vspace{0.8mm}
-      liest Text, schreibt Text:\\schlägt den nächsten Schritt vor}
-    \wfcell[hn part]{67}{-41}{37}{8}{\wfskill{Werkzeuge}{Dateien, Shell, Suche, MCP}}
-    \draw[hn flow] (75,-28) -- (75,-40.8);
-    \draw[hn flow] (96,-41) -- (96,-28.2);
-    \node[hn label,anchor=east] at (73.8,-30) {Tool-Aufruf};
-    \node[hn label,anchor=west] at (97.2,-39) {Ergebnis};
-    \node[hn label,align=center,text=white,text width=18mm] at (85.5,-34.5)
-      {{\fontsize{6}{7}\selectfont\bfseries Agenten-\\Schleife}\\[0.3mm]bis fertig};
-
-    % --- Verbindungen --------------------------------------------------------
-    \draw[hn rat]  (29,-15) -- (35.6,-15);
-    \draw[hn rat]  (29,-24) -- (35.6,-24);
-    \draw[hn fest] (29,-34.5) -- (35.6,-34.5);
-    \draw[hn fest] (29,-45) -- (35.6,-45);
-    \draw[hn flow] (60,-19.5) -- (66.6,-19.5);
-    \draw[hn flow] (60,-34.5) -- (74.6,-34.5);
-    \draw[hn flow] (60,-45) -- (66.6,-45);
-    \draw[hn flow] (104,-45) -- (108.6,-45);
-
-    % --- Außenwelt -----------------------------------------------------------
-    \node[anchor=north west,text width=27mm,inner sep=0,align=flush left,text=white,
-          font=\fontsize{5.8}{6.6}\selectfont] at (111,-12)
-      {\hnitem{Code und Doku}{Kotlin, Angular, Feature-mds}
-       \hnitem{Shell}{Maven, npm, git}
-       \hnitem{GitLab}{Board, Issues, MRs}
-       \hnitem{MCP-Server}{Grafana, Docs}
-       \hnitem{Mensch}{Rückfragen und Freigaben}};
-
-    % --- Die Lehre -----------------------------------------------------------
-    \fill[wf lane] (0,-51.5) rectangle (140,-59.5);
+    % --- Der Wortsinn ---------------------------------------------------------
+    \fill[wf lane] (0,-53) rectangle (140,-59);
     \node[anchor=west,inner sep=0,text width=133mm,text=white,align=flush left,
-          font=\fontsize{6}{7.2}\selectfont] at (4.5,-55.5)
-      {\hnfest\,{\color{neustaGreen}\bfseries Erzwingt der Harness:} Permissions und Hooks -- deterministisch,
-       das Modell kommt nicht daran vorbei.\\
-       \hnrat\,{\color{neustaGreen}\bfseries Liest das Modell:} CLAUDE.md, Rules, Skills -- wird meist befolgt,
-       aber nicht garantiert.\\
-       {\color{neustaGreen}\bfseries Daher:} Was immer gelten muss, gehört in den Harness -- nicht in den Prompt.};
+          font=\fontsize{6}{7.2}\selectfont] at (4.5,-56)
+      {{\color{neustaGreen}\bfseries Harness} heißt wörtlich \enquote{Geschirr}: Das Modell ist das Pferd und liefert
+       die Kraft, der Harness lenkt sie -- erst zusammen ziehen sie den Wagen.};
   \end{tikzpicture}}
 \end{frame}
 
